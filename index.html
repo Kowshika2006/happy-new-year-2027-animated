@@ -763,16 +763,21 @@ function whoosh(){
   var g=AC.createGain();g.gain.value=0.12;
   s.connect(f);f.connect(g);g.connect(master);s.start(t);
 }
-var CHORDS=[[261.63,329.63,392,523.25],[196,246.94,392,493.88],[220,261.63,329.63,440],[174.61,220,349.23,440]];
+/* Auld Lang Syne melody (public domain), music-box style */
+var MELODY=[[392,1],[523.25,1.5],[523.25,.5],[523.25,1],[659.25,1],[587.33,1.5],[523.25,.5],[587.33,1],[659.25,1],[523.25,1.5],[523.25,.5],[493.88,1],[440,1],[392,2],[392,1],[523.25,1.5],[523.25,.5],[523.25,1],[659.25,1],[587.33,1.5],[523.25,.5],[587.33,1],[659.25,1],[783.99,1],[659.25,1],[523.25,1],[587.33,1],[493.88,1],[523.25,2]];
+var melIdx=0;
 function playChord(){
-  if(!AC)return; var t=AC.currentTime+0.05, notes=CHORDS[chordIdx%CHORDS.length]; chordIdx++;
-  notes.forEach(function(n,i){
-    tone(n,t+i*0.42,2.6,0.055,"triangle");
-    tone(n*2,t+i*0.42,1.6,0.016,"sine");
-  });
-  tone(notes[0]/2,t,3.4,0.05,"sine");
+  if(!AC)return; var t=AC.currentTime+0.05;
+  var beat=0.42, pos=0;
+  for(var k=0;k<8;k++){
+    var n=MELODY[melIdx%MELODY.length]; melIdx++;
+    tone(n[0],t+pos*beat,n[1]*beat*1.8,0.09,"triangle");
+    tone(n[0]*2,t+pos*beat,n[1]*beat*1.2,0.025,"sine");
+    if(k%4===0) tone(n[0]/2,t+pos*beat,1.6,0.045,"sine");
+    pos+=n[1];
+  }
 }
-function startMusic(){ if(musicTimer||!AC)return; playChord(); musicTimer=setInterval(playChord,3400); }
+function startMusic(){ if(musicTimer||!AC)return; melIdx=0; playChord(); musicTimer=setInterval(playChord,3400); }
 function stopMusic(){ if(musicTimer){clearInterval(musicTimer);musicTimer=null;} }
 $("muteBtn").addEventListener("click",function(e){
   e.stopPropagation(); initAudio(); muted=!muted;
